@@ -1,0 +1,32 @@
+Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/focal64"
+  config.vm.hostname = "dockerhost"
+
+  # Private IP
+  config.vm.network "private_network", ip: "192.168.56.10"
+
+  # Sync folder
+  config.vm.synced_folder "./web", "/vagrant"
+
+  # VirtualBox settings
+  config.vm.provider "virtualbox" do |vb|
+    vb.gui = false
+    vb.memory = "2048"
+    vb.cpus = 2
+  end
+
+  # Provision
+  config.vm.provision "shell", inline: <<-SHELL
+    apt-get update -y
+    apt-get install -y apt-transport-https ca-certificates curl software-properties-common
+    apt-get install -y docker.io git net-tools make
+
+    # Cài docker-compose bản mới
+    curl -L "https://github.com/docker/compose/releases/latest/download/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+    chmod +x /usr/local/bin/docker-compose
+
+    usermod -aG docker vagrant
+  SHELL
+
+  config.vm.boot_timeout = 300
+end
